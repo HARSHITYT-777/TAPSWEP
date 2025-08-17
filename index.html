@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Tap Swap Clone - Mobile</title>
+<style>
+  :root{
+    --bg:#0f1724;
+    --card:#0b1220;
+    --accent:#2dd4bf;
+    --muted:#94a3b8;
+    --danger:#fb7185;
+    --glass: rgba(255,255,255,0.03);
+    --shadow: 0 6px 18px rgba(2,6,23,0.6);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  html,body{height:100%;margin:0;background:linear-gradient(180deg,#071029 0%, #071727 100%);color:#e6eef6;-webkit-font-smoothing:antialiased}
+  .app{
+    max-width:420px;
+    margin:0 auto;
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    padding:12px;
+    box-sizing:border-box;
+  }
+
+  header{display:flex;align-items:center;justify-content:space-between;padding:6px 0 12px}
+  header h1{font-size:18px;margin:0}
+  header small{color:var(--muted)}
+
+  .screen{
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:14px;
+    padding:12px;
+    flex:1 1 auto;
+    box-shadow:var(--shadow);
+    overflow:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  /* Simple card */
+  .card{background:var(--card);border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 6px 12px rgba(2,6,23,0.5)}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .center{display:flex;align-items:center;justify-content:center}
+
+  /* Bottom nav */
+  .bottom-nav{
+    display:flex;
+    gap:6px;
+    padding:8px;
+    margin-top:10px;
+    background:transparent;
+  }
+  .nav-btn{
+    flex:1;
+    background:var(--glass);
+    padding:10px 8px;
+    text-align:center;
+    border-radius:12px;
+    color:#cfeaf0;
+    font-weight:600;
+    box-shadow: 0 4px 10px rgba(2,6,23,0.4);
+    border:1px solid rgba(255,255,255,0.03);
+  }
+  .nav-btn.active{background:linear-gradient(90deg,var(--accent),#38bdf8); color:#042027}
+
+  /* Tap area */
+  .cat-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px}
+  .cat{
+    width:180px;height:180px;border-radius:14px;background:linear-gradient(180deg,#fff,#f1f5f9);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 10px 30px rgba(2,6,23,0.6);
+    user-select:none;
+  }
+  .cat img{width:140px;height:auto;pointer-events:none}
+  .stat{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .pill{background:rgba(255,255,255,0.03);padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.03);font-weight:600}
+
+  /* energy bar */
+  .bar{width:100%;height:14px;background:rgba(255,255,255,0.06);border-radius:8px;overflow:hidden}
+  .bar-inner{height:100%;background:linear-gradient(90deg,#60a5fa,#34d399);width:50%}
+
+  /* profile */
+  .profile-grid{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+  .big-num{font-size:20px;font-weight:700}
+
+  /* tasks */
+  .task{display:flex;gap:10px;align-items:center;padding:10px;border-radius:10px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.02)}
+  .task button{padding:8px 10px;border-radius:8px;border:none;background:var(--accent);color:#042027;font-weight:700;cursor:pointer}
+
+  /* withdraw */
+  label{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+  input,select,textarea{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit;box-sizing:border-box}
+  .secondary{background:transparent;border:1px dashed rgba(255,255,255,0.03);padding:10px;border-radius:8px;color:var(--muted)}
+  .small{font-size:13px;color:var(--muted)}
+
+  footer.small{font-size:12px;color:var(--muted);text-align:center;padding:8px}
+
+  /* Responsive tweaks */
+  @media (max-width:420px){
+    .cat{width:150px;height:150px}
+  }
+</style>
+</head>
+<body>
+  <div class="app" id="app">
+    <header>
+      <div>
+        <h1>Tap Swap</h1>
+        <small id="header-sub">Earn by tapping & watching</small>
+      </div>
+      <div class="center">
+        <div class="pill" id="top-points">0 pts</div>
+      </div>
+    </header>
+
+    <main class="screen" id="screen">
+      <!-- PROFILE -->
+      <section id="page-profile" class="page">
+        <div class="card">
+          <div class="profile-grid">
+            <div>
+              <div style="display:flex;gap:10px;align-items:center">
+                <div style="width:56px;height:56px;border-radius:12px;background:linear-gradient(90deg,#34d399,#60a5fa);display:flex;align-items:center;justify-content:center;font-weight:800;color:#042027">TG</div>
+                <div>
+                  <div id="profile-name" style="font-weight:800">Your Telegram</div>
+                  <div class="small" id="profile-join">Joined: --</div>
+                </div>
+              </div>
+            </div>
+            <div class="center">
+              <div style="text-align:right">
+                <div class="big-num" id="profile-points">0</div>
+                <div class="small">Points</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <div class="secondary" style="flex:1">
+              <div style="font-weight:700" id="ref-code">REF-XXXX</div>
+              <div class="small">Your referral code</div>
+            </div>
+            <button id="btn-copy-ref" class="nav-btn" style="flex:0 0 120px">Copy</button>
+          </div>
+
+          <div style="margin-top:12px">
+            <label>Set Telegram username</label>
+            <input id="input-username" placeholder="@yourusername" />
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button id="btn-save-profile" class="nav-btn" style="flex:1">Save</button>
+              <button id="btn-reset" class="nav-btn" style="flex:1;background:var(--danger);color:white">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:700;margin-bottom:8px">Account details</div>
+          <div class="small">Referral link (share to invite):</div>
+          <div class="small" id="ref-link">--</div>
+          <div style="margin-top:12px" class="small">Note: All data is stored locally in your browser using localStorage for demo/test on localhost.</div>
+        </div>
+      </section>
+
+      <!-- TAP -->
+      <section id="page-tap" class="page" style="display:none">
+        <div class="card cat-wrap">
+          <div style="font-weight:800">Tap the cat to earn points</div>
+          <div class="cat" id="cat-btn" title="Tap me!">
+            <!-- simple inline SVG cat -->
+            <img src="data:image/svg+xml;utf8,
+            %3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath fill='%23042027' d='M256 48c-79.5 0-144 64.5-144 144 0 58.6 36.6 108.9 88 131.3V432h112v-108.7c51.4-22.4 88-72.7 88-131.3 0-79.5-64.5-144-144-144z'/%3E%3Ccircle cx='176' cy='176' r='24' fill='%23fff'/%3E%3Ccircle cx='336' cy='176' r='24' fill='%23fff'/%3E%3C/svg%3E" alt="cat" />
+          </div>
+
+          <div class="stat">
+            <div class="pill">Points: <span id="tap-points">0</span></div>
+            <div class="pill">Energy: <span id="energy-display">100</span>%</div>
+            <div class="pill">Taps: <span id="tap-count">0</span></div>
+          </div>
+
+          <div style="width:100%;margin-top:10px">
+            <div class="small">Energy</div>
+            <div class="bar" aria-hidden>
+              <div class="bar-inner" id="energy-bar"></div>
+            </div>
+            <div class="small" style="margin-top:6px">Energy regenerates gradually until 100%</div>
+          </div>
+
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <button id="btn-double" class="nav-btn" style="flex:1">Double Tap (cost 20 energy)</button>
+            <button id="btn-boost" class="nav-btn" style="flex:1">Boost Regen</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:700">History</div>
+          <div id="tap-history" class="small">No taps yet.</div>
+        </div>
+      </section>
+
+      <!-- TASK -->
+      <section id="page-task" class="page" style="display:none">
+        <div class="card">
+          <div style="font-weight:700">Tasks: Watch & Earn</div>
+          <div class="small" style="margin-top:6px">Each completed video watch gives <strong>1000</strong> points. One completion per task.</div>
+          <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px" id="task-list"></div>
+        </div>
+        <div class="card">
+          <div style="font-weight:700">Completed tasks</div>
+          <div id="completed-list" class="small">None yet</div>
+        </div>
+      </section>
+
+      <!-- WITHDRAW -->
+      <section id="page-withdraw" class="page" style="display:none">
+        <div class="card">
+          <div style="font-weight:700">Withdraw Points</div>
+          <div class="small">Available points: <strong id="withdraw-available">0</strong></div>
+
+          <label>Amount (points)</label>
+          <input id="withdraw-amount" type="number" min="1" placeholder="e.g., 5000"/>
+
+          <label>Method</label>
+          <select id="withdraw-method">
+            <option value="paypal">PayPal</option>
+            <option value="wire">Wire Transfer</option>
+            <option value="upi">UPI (local)</option>
+          </select>
+
+          <label>Recipient details</label>
+          <input id="withdraw-details" placeholder="PayPal email / bank details / UPI ID" />
+
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button id="btn-withdraw" class="nav-btn" style="flex:1">Request Withdraw</button>
+            <button id="btn-clear-requests" class="nav-btn" style="flex:1;background:#f97316">Clear</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:700">Withdraw Requests</div>
+          <div id="withdraw-requests" class="small">No requests yet</div>
+        </div>
+      </section>
+
+    </main>
+
+    <nav class="bottom-nav" id="bottom-nav">
+      <button class="nav-btn" data-page="page-profile" id="nav-profile">Profile</button>
+      <button class="nav-btn active" data-page="page-tap" id="nav-tap">Tap</button>
+      <button class="nav-btn" data-page="page-task" id="nav-task">Task</button>
+      <button class="nav-btn" data-page="page-withdraw" id="nav-withdraw">Withdraw</button>
+    </nav>
+
+    <footer class="small">Demo: Local storage only • Works on localhost</footer>
+  </div>
+
+  <!-- Modal / lightbox for video watch -->
+  <div id="modal" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);z-index:9999">
+    <div style="width:96%;max-width:520px;background:var(--card);padding:12px;border-radius:12px;box-shadow:var(--shadow)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:800" id="modal-title">Watch video</div>
+        <button id="modal-close" class="nav-btn" style="background:transparent;border:1px solid rgba(255,255,255,0.04)">Close</button>
+      </div>
+      <div style="margin-top:12px">
+        <div id="modal-body" style="min-height:200px">
+          <!-- iframe injected here -->
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;align-items:center;justify-content:space-between">
+          <div class="small">Watch timer: <span id="watch-timer">0</span>s</div>
+          <button id="modal-complete" class="nav-btn">Mark Complete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/*
+  Tap Swap Clone - Single file app using localStorage (JSON db)
+  Key features:
+  - bottom nav, one section visible at a time
+  - tap cat to get points; tapping consumes energy, energy regenerates gradually
+  - profile: username, join date, referral code, points
+  - tasks: 5 youtube watch tasks awarding 1000 points
+  - withdraw: create withdraw requests stored locally
+*/
+
+/* ---------- Local DB & defaults ---------- */
+const DB_KEY = 'tapswap_user_v1';
+
+const DEFAULT_DB = {
+  username: '@telegram_user',
+  joinDate: (new Date()).toISOString(),
+  refCode: 'REF-' + Math.random().toString(36).slice(2,8).toUpperCase(),
+  points: 0,
+  energy: 100,            // 0-100
+  taps: 0,
+  tapHistory: [],
+  tasksCompleted: {},     // taskId: true
+  withdrawRequests: []
+};
+
+let DB = loadDB();
+
+function loadDB(){
+  try{
+    const raw = localStorage.getItem(DB_KEY);
+    if(!raw){ localStorage.setItem(DB_KEY, JSON.stringify(DEFAULT_DB)); return structuredClone(DEFAULT_DB); }
+    return JSON.parse(raw);
+  }catch(e){
+    console.error('DB load err',e);
+    localStorage.setItem(DB_KEY, JSON.stringify(DEFAULT_DB));
+    return structuredClone(DEFAULT_DB);
+  }
+}
+function saveDB(){
+  localStorage.setItem(DB_KEY, JSON.stringify(DB));
+  renderAll();
+}
+
+/* ---------- UI helper & navigation ---------- */
+const pages = Array.from(document.querySelectorAll('.page'));
+const navButtons = Array.from(document.querySelectorAll('.nav-btn[data-page], .nav-btn'));
+
+function showPage(id){
+  pages.forEach(p => p.style.display = (p.id === id) ? '' : 'none');
+  // active nav
+  document.querySelectorAll('.bottom-nav .nav-btn').forEach(b=>{
+    const page = b.dataset.page;
+    if(page === id){ b.classList.add('active') } else { b.classList.remove('active') }
+  });
+}
+
+document.getElementById('bottom-nav').addEventListener('click', (e)=>{
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  const page = btn.dataset.page;
+  if(page) showPage(page);
+});
+
+/* ---------- Render functions ---------- */
+function renderProfile(){
+  document.getElementById('profile-name').textContent = DB.username || '@telegram_user';
+  document.getElementById('input-username').value = DB.username || '';
+  document.getElementById('profile-join').textContent = 'Joined: ' + new Date(DB.joinDate).toLocaleString();
+  document.getElementById('profile-points').textContent = DB.points;
+  document.getElementById('ref-code').textContent = DB.refCode;
+  document.getElementById('ref-link').textContent = location.origin + '/?ref=' + DB.refCode;
+  document.getElementById('top-points').textContent = DB.points + ' pts';
+}
+
+function renderTap(){
+  document.getElementById('tap-points').textContent = DB.points;
+  document.getElementById('tap-count').textContent = DB.taps;
+  document.getElementById('energy-display').textContent = Math.round(DB.energy);
+  const eb = document.getElementById('energy-bar');
+  eb.style.width = Math.min(100, Math.max(0, DB.energy)) + '%';
+
+  const hist = document.getElementById('tap-history');
+  if(DB.tapHistory.length === 0) hist.textContent = 'No taps yet.';
+  else {
+    hist.innerHTML = DB.tapHistory.slice(-10).reverse().map(h => `<div class="small">${h}</div>`).join('');
+  }
+}
+
+const TASKS = [
+  {id:'t1', title:'Watch: Cute Cats Compilation', videoId:'dQw4w9WgXcQ'},
+  {id:'t2', title:'Watch: Relaxing Lo-fi', videoId:'kJQP7kiw5Fk'},
+  {id:'t3', title:'Watch: Learn JS (short)', videoId:'3JZ_D3ELwOQ'},
+  {id:'t4', title:'Watch: Funny Fails', videoId:'e-ORhEE9VVg'},
+  {id:'t5', title:'Watch: Amazing Science', videoId:'V-_O7nl0Ii0'}
+];
+
+function renderTasks(){
+  const container = document.getElementById('task-list');
+  container.innerHTML = '';
+  TASKS.forEach(task=>{
+    const done = DB.tasksCompleted[task.id];
+    const taskEl = document.createElement('div');
+    taskEl.className = 'task';
+    taskEl.innerHTML = `
+      <div style="flex:1">
+        <div style="font-weight:700">${task.title}</div>
+        <div class="small">Reward: 1000 pts</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button data-task="${task.id}" class="watch-btn" ${done?'disabled':''}>${done? 'Completed':'Watch'}</button>
+        <div class="small">${done? 'Done':'One time only'}</div>
+      </div>
+    `;
+    container.appendChild(taskEl);
+  });
+
+  const comp = document.getElementById('completed-list');
+  const completed = Object.keys(DB.tasksCompleted).filter(k=>DB.tasksCompleted[k]);
+  comp.textContent = completed.length ? completed.map(k=>k).join(', ') : 'None yet';
+}
+
+function renderWithdraw(){
+  document.getElementById('withdraw-available').textContent = DB.points;
+  const list = document.getElementById('withdraw-requests');
+  if(DB.withdrawRequests.length === 0) list.textContent = 'No requests yet';
+  else {
+    list.innerHTML = DB.withdrawRequests.slice().reverse().map(r=>{
+      return `<div style="margin-bottom:8px">
+        <div style="font-weight:700">${r.amount} pts • ${r.method}</div>
+        <div class="small">To: ${escapeHtml(r.details || '—')}</div>
+        <div class="small">Status: ${r.status} • ${new Date(r.ts).toLocaleString()}</div>
+      </div>`;
+    }).join('');
+  }
+}
+
+function renderAll(){ renderProfile(); renderTap(); renderTasks(); renderWithdraw(); updateHeader(); }
+
+/* ---------- small util ---------- */
+function escapeHtml(s){ if(!s) return ''; return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+
+/* ---------- Profile actions ---------- */
+document.getElementById('btn-save-profile').addEventListener('click', ()=>{
+  const v = (document.getElementById('input-username').value || '').trim();
+  if(v.length < 2){ alert('Enter a username (e.g., @yourname)'); return; }
+  DB.username = v;
+  if(!DB.joinDate) DB.joinDate = (new Date()).toISOString();
+  saveDB();
+  alert('Profile saved locally.');
+});
+
+document.getElementById('btn-copy-ref').addEventListener('click', ()=>{
+  const link = location.origin + '/?ref=' + DB.refCode;
+  navigator.clipboard?.writeText(link).then(()=> alert('Referral link copied'), ()=> alert('Copy failed. Link: ' + link));
+});
+
+document.getElementById('btn-reset').addEventListener('click', ()=>{
+  if(!confirm('Reset all local data? This will clear points, tasks and requests.')) return;
+  localStorage.removeItem(DB_KEY);
+  DB = loadDB();
+  renderAll();
+});
+
+/* ---------- Tap logic ---------- */
+const ENERGY_COST_PER_TAP = 5;
+const ENERGY_COST_DOUBLE = 20;
+const TAP_POINTS_MIN = 10;
+const TAP_POINTS_MAX = 25;
+const REGEN_RATE_PER_SEC = 0.2; // energy per second normally
+let regenBoostUntil = 0; // timestamp when boost ends
+
+function canTap(cost){
+  return DB.energy >= cost;
+}
+
+function tapCat(count = 1){
+  const cost = ENERGY_COST_PER_TAP * count;
+  if(!canTap(cost)){
+    alert('Not enough energy. Wait for it to regenerate.');
+    return;
+  }
+  // points random within range
+  const earned = Math.floor(Math.random() * (TAP_POINTS_MAX - TAP_POINTS_MIN + 1)) + TAP_POINTS_MIN;
+  const totalEarned = earned * count;
+  DB.points += totalEarned;
+  DB.energy = Math.max(0, DB.energy - cost);
+  DB.taps += count;
+  DB.tapHistory.push(`${new Date().toLocaleString()}: +${totalEarned} pts (x${count})`);
+  saveDB();
+}
+
+document.getElementById('cat-btn').addEventListener('click', ()=>{
+  tapCat(1);
+  // small tap animation
+  const el = document.getElementById('cat-btn');
+  el.style.transform = 'scale(0.97)';
+  setTimeout(()=> el.style.transform = '', 120);
+});
+
+document.getElementById('btn-double').addEventListener('click', ()=>{
+  if(!canTap(ENERGY_COST_DOUBLE)){ alert('Not enough energy for Double Tap (cost ' + ENERGY_COST_DOUBLE + ')'); return; }
+  tapCat(2);
+});
+
+document.getElementById('btn-boost').addEventListener('click', ()=>{
+  // boost regen for 30 seconds
+  regenBoostUntil = Date.now() + 30_000;
+  alert('Energy regeneration boosted for 30 seconds!');
+});
+
+/* ---------- Energy regeneration loop ---------- */
+setInterval(()=>{
+  const now = Date.now();
+  const boosted = (regenBoostUntil > now);
+  const rate = (boosted ? REGEN_RATE_PER_SEC * 3 : REGEN_RATE_PER_SEC); // boosted regen x3
+  if(DB.energy < 100){
+    DB.energy = Math.min(100, DB.energy + rate);
+    saveDB();
+  }
+}, 1000); // per second
+
+/* ---------- Tasks / Watch flow ---------- */
+let currentWatchTask = null;
+let watchTimer = 0;
+let watchInterval = null;
+
+function openWatchModal(taskId){
+  const task = TASKS.find(t=>t.id===taskId);
+  if(!task) return;
+  currentWatchTask = task;
+  watchTimer = 0;
+  document.getElementById('watch-timer').textContent = '0';
+  // inject iframe (YouTube) - allow autoplay? for many browsers autoplay blocked; we will show iframe and require timer.
+  const body = document.getElementById('modal-body');
+  body.innerHTML = `
+    <div style="position:relative;padding-top:56.25%">
+      <iframe id="ytframe" width="100%" height="100%" src="https://www.youtube.com/embed/${task.videoId}?rel=0&modestbranding=1" style="position:absolute;inset:0;border:0;border-radius:8px"></iframe>
+    </div>
+    <div class="small" style="margin-top:8px">Watch at least <strong>10 seconds</strong> in this modal, then click "Mark Complete". (This demo uses a timer to simulate watch verification.)</div>
+  `;
+  document.getElementById('modal-title').textContent = task.title;
+  document.getElementById('modal').style.display = 'flex';
+  // start timer
+  watchInterval && clearInterval(watchInterval);
+  watchInterval = setInterval(()=> {
+    watchTimer++;
+    document.getElementById('watch-timer').textContent = watchTimer;
+  }, 1000);
+}
+
+document.getElementById('modal-close').addEventListener('click', closeModal);
+function closeModal(){
+  document.getElementById('modal').style.display = 'none';
+  currentWatchTask = null;
+  watchTimer = 0;
+  clearInterval(watchInterval);
+  watchInterval = null;
+  document.getElementById('modal-body').innerHTML = '';
+}
+
+document.getElementById('modal-complete').addEventListener('click', ()=>{
+  if(!currentWatchTask) return alert('No active task');
+  if(watchTimer < 10) return alert('Please watch at least 10 seconds to complete the task.');
+  // award points if not already done
+  if(DB.tasksCompleted[currentWatchTask.id]){ alert('Task already completed'); closeModal(); return; }
+  DB.tasksCompleted[currentWatchTask.id] = true;
+  DB.points += 1000;
+  DB.tapHistory.push(`${new Date().toLocaleString()}: +1000 pts (task ${currentWatchTask.id})`);
+  saveDB();
+  alert('Task completed! +1000 points awarded.');
+  closeModal();
+});
+
+/* wire up watch buttons */
+document.getElementById('task-list').addEventListener('click', (e)=>{
+  const btn = e.target.closest('button.watch-btn');
+  if(!btn) return;
+  const taskId = btn.dataset.task;
+  if(DB.tasksCompleted[taskId]) return alert('Task already completed');
+  openWatchModal(taskId);
+});
+
+/* ---------- Withdraw handling ---------- */
+document.getElementById('btn-withdraw').addEventListener('click', ()=>{
+  const amount = parseInt(document.getElementById('withdraw-amount').value || 0, 10);
+  const method = document.getElementById('withdraw-method').value;
+  const details = document.getElementById('withdraw-details').value.trim();
+  if(!amount || amount <= 0) return alert('Enter a valid amount of points to withdraw.');
+  if(amount > DB.points) return alert('You do not have enough points.');
+  if(details.length < 3) return alert('Enter recipient details (PayPal email / bank / UPI ID).');
+
+  // create withdraw request - in real app, you would trigger server-side processing
+  const req = {
+    id: 'wr_' + Math.random().toString(36).slice(2,9),
+    amount, method, details,
+    status: 'pending',
+    ts: Date.now()
+  };
+  DB.withdrawRequests.push(req);
+  // optionally deduct points immediately to simulate hold:
+  DB.points -= amount;
+  DB.tapHistory.push(`${new Date().toLocaleString()}: -${amount} pts (withdraw request ${req.id})`);
+  saveDB();
+  alert('Withdraw request created (stored locally).');
+});
+
+document.getElementById('btn-clear-requests').addEventListener('click', ()=>{
+  if(!confirm('Clear all withdraw requests? This does not refund points.')) return;
+  DB.withdrawRequests = [];
+  saveDB();
+});
+
+/* ---------- header update ---------- */
+function updateHeader(){
+  document.getElementById('header-sub').textContent = DB.username + ' • ' + new Date(DB.joinDate).toLocaleDateString();
+}
+
+/* ---------- initial render ---------- */
+renderAll();
+showPage('page-tap');
+
+/* ---------- populate tasks on load ---------- */
+renderTasks();
+
+/* ---------- small polish: reflect points change every second in header top */}
+setInterval(()=> {
+  // read fresh DB from storage in case other tab changed it
+  try{
+    const raw = localStorage.getItem(DB_KEY);
+    if(raw) {
+      const parsed = JSON.parse(raw);
+      DB = parsed;
+    }
+  }catch(e){}
+  renderAll();
+}, 2000);
+
+</script>
+</body>
+                </html>
